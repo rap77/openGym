@@ -23,6 +23,7 @@ on:
       - 'scripts/fork/**'
       - 'docker-compose.yml'
       - '.nvmrc'
+      - 'biome.json'
       - '.github/workflows/fork-quality.yml'
   pull_request:
     paths:
@@ -35,6 +36,7 @@ on:
       - 'scripts/fork/**'
       - 'docker-compose.yml'
       - '.nvmrc'
+      - 'biome.json'
       - '.github/workflows/fork-quality.yml'
   workflow_dispatch:
 

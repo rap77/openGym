@@ -3,9 +3,9 @@
 //   4. cerrar sesión, volver a entrar con la misma passkey y comprobar que el entreno sigue
 // El escenario 3 (PR detectado) queda pendiente: hace falta escribir un peso en la serie, y el
 // campo de peso todavía no está verificado en el código (ver docs/fork/PLAN-MEJORAS.md, H2.3).
-import { test, expect } from '@playwright/test'
-import { addVirtualPasskey } from '../helpers/passkey.js'
+import { expect, test } from '@playwright/test'
 import { createProfile } from '../helpers/app.js'
+import { addVirtualPasskey } from '../helpers/passkey.js'
 
 test('registrar un entreno y conservarlo tras volver a entrar', async ({ page }) => {
   await addVirtualPasskey(page)
@@ -16,7 +16,9 @@ test('registrar un entreno y conservarlo tras volver a entrar', async ({ page })
     await page.locator('#tabbar button.start').click()
     await expect(page.getByRole('heading', { name: 'Start workout' })).toBeVisible()
     await page.getByRole('button', { name: 'Freestyle workout (pick as you go)' }).click()
-    await expect(page.getByText('Freestyle workout. Add your first exercise and off you go.')).toBeVisible()
+    await expect(
+      page.getByText('Freestyle workout. Add your first exercise and off you go.')
+    ).toBeVisible()
 
     // Fila "Add exercise" al final del entreno → selector de ejercicios (sheets.jsx).
     await page.getByRole('button', { name: 'Add exercise' }).click()

@@ -25,7 +25,9 @@ export async function skipTourIfOffered(page) {
     await skip.waitFor({ state: 'visible', timeout: 5_000 })
     await skip.click()
     await expect(page.locator('.tour-ask')).toHaveCount(0)
-  } catch { /* sin tour: nada que hacer */ }
+  } catch {
+    /* sin tour: nada que hacer */
+  }
 }
 
 /**

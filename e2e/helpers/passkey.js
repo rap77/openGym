@@ -13,12 +13,12 @@ export async function addVirtualPasskey(page) {
   const { authenticatorId } = await cdp.send('WebAuthn.addVirtualAuthenticator', {
     options: {
       protocol: 'ctap2',
-      transport: 'internal',          // como Windows Hello / Touch ID: llave del propio dispositivo
-      hasResidentKey: true,           // passkey descubrible (login sin escribir nombre)
+      transport: 'internal', // como Windows Hello / Touch ID: llave del propio dispositivo
+      hasResidentKey: true, // passkey descubrible (login sin escribir nombre)
       hasUserVerification: true,
       isUserVerified: true,
-      automaticPresenceSimulation: true,
-    },
+      automaticPresenceSimulation: true
+    }
   })
   return { cdp, authenticatorId }
 }

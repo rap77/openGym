@@ -113,6 +113,12 @@ run "catalogue/build"      bash -c "cd '$REPO_ROOT' && node scripts/catalogue/bu
 run "coach assets"         bash -c "cd '$REPO_ROOT' && node scripts/build-coach-assets.mjs --check"
 run "api docs"             bash -c "cd '$REPO_ROOT' && node scripts/build-api-docs.mjs --check"
 
+# H2.1: Biome solo sobre el codigo propio del fork (biome.json). La version va fijada aqui para
+# que la puerta local y el CI midan lo mismo. Si el upstream adopta un linter, se usa el suyo
+# (decision D-0: no se formatea codigo del upstream).
+step "Estilo del codigo propio del fork (Biome)"
+run "biome" bash -c "cd '$REPO_ROOT' && npx --yes @biomejs/biome@2.6.9 ci"
+
 step "Tests de la api"
 API_LOG="$(mktemp)"
 API_T0=$(date +%s)

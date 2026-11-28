@@ -10,7 +10,10 @@ Todo el mérito del proyecto es de su autor. El README, el sitio web, las tienda
   **32 ejercicios, todos con vídeo e instrucciones en español en el catálogo.**
   La importación está automatizada: `e2e/tests/04-import-plan.spec.js` lo mete en la app real y
   comprueba que la regla de progresión y el tempo llegan a la rutina.
-- Supervisión de ejercicios por visión por computadora (en diseño): [docs/fork/DISENO-VISION.md](docs/fork/DISENO-VISION.md)
+- Supervisión de ejercicios por visión por computadora (en diseño, **pivotada al contrato de drills del
+  upstream**): [docs/fork/DISENO-VISION.md](docs/fork/DISENO-VISION.md). El fork no construye un motor de pose
+  propio: sigue el PR #1560 del upstream como referencia de solo lectura y aporta una **segunda fuente de pose**
+  (MediaPipe en el navegador) para Android y web.
 - **Biblioteca propia de rutinas** (en curso): el upstream 1.4.5 abrió su biblioteca de rutinas como un índice
   JSON configurable por instancia (`config.coach.routinesUrl`, en Ajustes → AI Coach → Advanced → Routines
   library). El fork puede publicar ahí sus propias rutinas sin tocar un solo fichero del upstream.
@@ -18,6 +21,7 @@ Todo el mérito del proyecto es de su autor. El README, el sitio web, las tienda
   tempo. Para rutinas *con método* (progresión, tempo) el vehículo es el plan file. Ver
   [docs/fork/PLAN-MEJORAS.md](docs/fork/PLAN-MEJORAS.md) §F5-bis.1.
 - Tests e2e con Playwright contra el stack real (`e2e/`, con su [README](e2e/README.md)), con un workflow propio (`.github/workflows/fork-quality.yml`).
+- **Linter del código propio**: [`biome.json`](biome.json) (Biome) sobre `e2e/**` y, cuando existan, `frontend/src/lib/pose/**` y `frontend/src/views/FormCheckWeb.jsx`. Corre dentro de la puerta de calidad, así que el CI lo mide igual que en local. No se formatea código del upstream.
 - **Scripts del fork**: [`scripts/fork/`](scripts/fork/README.md) con la puerta de calidad (`check.sh`) y el **sync con el upstream en una orden** (`sync-upstream.sh`). El upstream publica cada 1-2 semanas; esto lo convierte en 20 minutos con todo verificado.
 - Plan de mejoras: [docs/fork/PLAN-MEJORAS.md](docs/fork/PLAN-MEJORAS.md) · Línea base: [docs/fork/BASELINE.md](docs/fork/BASELINE.md)
 

@@ -103,10 +103,12 @@ nombre y el historial sobreviven.
   - El placeholder del buscador sigue siendo `Search {0} exercises…` **con contador** (ya lo era en 1.4.4), así que
     el regex `/^Search .* exercises/` de `e2e/helpers/app.js` sigue casando.
 
-**H2.1 Linter y formateador: solo sobre código del fork**
-- Biome, con `biome.json` (archivo nuevo) y alcance **solo** en código propio: `e2e/**`, `frontend/src/lib/pose/**`, `frontend/src/views/FormCheckWeb.jsx` (la pantalla de cámara web del pivot).
+**H2.1 Linter y formateador: solo sobre código del fork** — ✅ **hecho el 28-nov-2026**
+- Biome, con `biome.json` (archivo nuevo) y alcance **solo** en código propio: `e2e/**`, `frontend/src/lib/pose/**`, `frontend/src/views/FormCheckWeb.jsx` (la pantalla de cámara web del pivot). Los dos últimos todavía no existen: el alcance se activa solo cuando haya código ahí.
 - No se formatea código del upstream. Disparador para ampliar: que el upstream adopte un linter, y entonces se usa el suyo.
-- Aceptación: `npx @biomejs/biome ci` en verde en `fork-quality.yml`. Se hace junto con H2.3 (primer código propio).
+- **Medido:** Biome 2.6.9 (versión fijada en `scripts/fork/check.sh` y en el job, para que local y CI midan lo mismo). `biome ci` sobre `e2e/**` revisó 10 ficheros; formats 7 ficheros (35 líneas añadidas, 19 quitadas: comas finales fuera, orden de imports, formato de un `catch` y alineación de comentarios). Cero errores después.
+- El estilo se ajustó al del repo: sin punto y coma, comillas simples, 2 espacios, **sin comas finales** (lo mismo que `frontend/src/lib/progression.js`), y el Markdown excluido (`!e2e/**/*.md`) porque Biome reformatea las tablas y el repo las escribe a mano.
+- **Dónde corre:** un paso nuevo en `scripts/fork/check.sh` (así entra en el job `check` de `fork-quality.yml` sin tocar nada más) y `biome.json` añadido a los filtros de rutas del workflow, para que cambiar la config vuelva a disparar la puerta.
 
 **H2.2 Tipos: `// @ts-check` + JSDoc solo en código del fork**
 - `tsconfig.fork.json` (archivo nuevo, `allowJs`, `checkJs`, `noEmit`), con `include` = `frontend/src/lib/pose/**`. Job `typecheck` en `fork-quality.yml`.
@@ -316,6 +318,21 @@ ramas del upstream. **Disparó el 25-nov-2026 y la respuesta fue la PR #1560.** 
 discusión upstream y, si se acepta, PR por hitos) queda sustituida por la **D-1** del DISENO-VISION v0.2: pivot
 al contrato del upstream, y lo que se propone upstream es la fuente MediaPipe (PR más pequeña primero).
 
+**Lo que el fork ya hizo (28-nov-2026), sin esperar al mantenedor:**
+- **La rama queda seguida como referencia de solo lectura:** `refs/fork-refs/pr-1560` y `refs/fork-refs/pr-1576`,
+  traídas de los refs de pull request del upstream. Viven fuera de `refs/remotes/*` a propósito, para que un
+  `git fetch upstream --prune` no las borre, y el fork nunca rebasa sobre ellas:
+  `git fetch upstream 'refs/pull/1560/head:refs/fork-refs/pr-1560' 'refs/pull/1576/head:refs/fork-refs/pr-1576'`.
+  Medido: #1560 trae 42 ficheros en `frontend/src/lib/form-drills/` (15 drills con sus tests, los kits y el
+  README); #1576 añade 8 drills más con sus tests.
+- **Comentario en #1560** (https://github.com/DuarteSantos8/openGym/pull/1560#issuecomment-7242341496) con dos
+  partes: una pasada de ojo nativo sobre el español (9 claves con su porqué: `{0} did not count` salía como
+  "3 no contaron"; `when you are` leído como "cuando quieras" en los cinco drills; la concordancia de los
+  valores con las etiquetas `Shoulders` → "Hombros" y `Hips` → "Cadera"; y el nombre estándar de
+  `Inverted row`), y la propuesta: primero la dimensión `source` del contrato, luego la fuente MediaPipe.
+- Las dos preguntas bloquean todo lo que viene desde V2, así que el siguiente movimiento del fork es **la
+  respuesta del upstream**, no más código del fork.
+
 ### F5-bis.3 · Límite duro de la regla "aditivo-only" ⚠️
 
 La regla del fork ("no se editan archivos del upstream") **funcionó** (sync de 1068 commits con **0 conflictos**)
@@ -411,7 +428,8 @@ i18n de cada string nuevo del fork sube).
 | F1 Adaptar fork | ✅ |
 | F2 Calidad (H2.3 e2e) | ✅ |
 | Sync a v1.4.5 | ✅ 24-nov-2026 |
-| H2.1 Biome · H2.2 `@ts-check` | ⏳ pendientes (van con el primer código propio) |
+| H2.1 Biome | ✅ 28-nov-2026 (`biome.json`, solo codigo propio, en la puerta y en el CI) |
+| H2.2 `@ts-check` | ⏳ pendiente, va con el primer codigo propio (V2, la fuente MediaPipe) |
 | F5-bis.1 Biblioteca propia de rutinas | ⏳ **la vía barata, sin tocar el upstream** |
 | F5-bis.2 Visión por cámara | 🔄 pivot al contrato de drills del upstream (DISENO-VISION.md v0.2) |
 | F3 Refactorización | ⛔ no en el fork con D-0 = A |

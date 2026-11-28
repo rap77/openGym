@@ -10,14 +10,18 @@
 // Tambien comprueba el caso que el indice de la biblioteca no cubre: la entrada de biblioteca
 // (api/coach/core/routine-library.js) solo conserva id/sets/reps y descarta la progresion y el
 // tempo. Este fichero, en cambio, los lleva. Ver docs/fork/PLAN-MEJORAS.md (F5-bis.1).
-import { test, expect } from '@playwright/test'
+
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { addVirtualPasskey } from '../helpers/passkey.js'
+import { expect, test } from '@playwright/test'
 import { createProfile } from '../helpers/app.js'
+import { addVirtualPasskey } from '../helpers/passkey.js'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
-const PLAN = path.resolve(HERE, '../../fork-routines/atlas-movilidad-hipopresivos.opengym-plan.json')
+const PLAN = path.resolve(
+  HERE,
+  '../../fork-routines/atlas-movilidad-hipopresivos.opengym-plan.json'
+)
 
 test('importar el plan del fork conserva la progresion y el tempo', async ({ page }) => {
   await addVirtualPasskey(page)
@@ -35,7 +39,9 @@ test('importar el plan del fork conserva la progresion y el tempo', async ({ pag
     // El input de fichero esta oculto (Plan.jsx:192), pero Playwright lo encuentra igual.
     await page.locator('input[type="file"]').setInputFiles(PLAN)
     const sheet = page.locator('#modal-root')
-    await expect(sheet.getByRole('heading', { name: /Import “Atlas, movilidad e hipopresivos”/ })).toBeVisible()
+    await expect(
+      sheet.getByRole('heading', { name: /Import “Atlas, movilidad e hipopresivos”/ })
+    ).toBeVisible()
     await expect(sheet.getByText(/5 routines/)).toBeVisible()
     await expect(sheet.getByText(/32 exercises/)).toBeVisible()
     await expect(sheet.getByText(/7 days/)).toBeVisible()
@@ -49,7 +55,13 @@ test('importar el plan del fork conserva la progresion y el tempo', async ({ pag
   await test.step('importar y comprobar que las cinco rutinas estan', async () => {
     await page.locator('#modal-root').getByRole('button', { name: 'Add to my plan' }).click()
     await expect(page.locator('#modal-root.open')).toHaveCount(0)
-    for (const name of ['Atlas A · Empuje', 'Atlas B · Tirón', 'Atlas C · Pierna y core', 'Movilidad diaria', 'Hipopresivos']) {
+    for (const name of [
+      'Atlas A · Empuje',
+      'Atlas B · Tirón',
+      'Atlas C · Pierna y core',
+      'Movilidad diaria',
+      'Hipopresivos'
+    ]) {
       await expect(page.getByText(name, { exact: true })).toBeVisible()
     }
   })

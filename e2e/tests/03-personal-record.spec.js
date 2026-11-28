@@ -1,9 +1,9 @@
 // Escenario 3 (H2.3): una serie con peso en el primer entreno de un ejercicio cuenta como PR.
 // Referencia: la prueba manual de F0 (9-nov) con press de banca 10 kg × 8 mostró "1 PR"; con
 // 0 kg (escenario 2) el resumen muestra "PRs –". Hoja de resumen: FinishSummary en sheets.jsx.
-import { test, expect } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { createProfile, setRow, startFreestyleWith } from '../helpers/app.js'
 import { addVirtualPasskey } from '../helpers/passkey.js'
-import { createProfile, startFreestyleWith, setRow } from '../helpers/app.js'
 
 test('una serie con peso se detecta como PR', async ({ page }) => {
   await addVirtualPasskey(page)

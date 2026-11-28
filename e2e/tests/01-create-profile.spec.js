@@ -1,6 +1,6 @@
 // Escenario 1 (H2.3): crear un perfil con passkey y entrar en la app.
 // Automatiza el paso que en F0 se hizo a mano (y que falló por pulsar "Sign in" sin perfil).
-import { test, expect } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { addVirtualPasskey, credentialCount } from '../helpers/passkey.js'
 
 test('crear perfil con passkey y entrar', async ({ page }) => {

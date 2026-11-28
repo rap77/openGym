@@ -39,7 +39,7 @@ The app takes control of the home session, without paper:
 | Upstream | State |
 |---|---|
 | **PR #1560** "Form check (iPhone): the camera counts your reps and refuses the ones that miss the standard", author `bluzername`, opened 25-nov-2026, updated 27-nov-2026 | OPEN, MERGEABLE · 19,151 additions / 4 deletions / 80 files changed. The branch is `form-check-pr`, and it lives in the contributor's fork, not in upstream's repo. No human comment yet, only a CodeRabbit bot review. The maintainer has not answered. The PR body says it was generated with Claude Code. |
-| **PR #1576** "Form check: eight more drills (stacked on #1560)", author `bluzername`, opened 26-nov-2026 | OPEN, stacked on #1560. Eight drill files (front raise, upright row, straight-arm pulldown, hanging leg/knee raise, seated cable row, wall sit, hip abduction and one more), each with its test file, its strings and its tuning commits; 84 catalogue rows gain a drill. Its body says: if #1560 is declined, close #1576 too. |
+| **PR #1576** "Form check: eight more drills (stacked on #1560)", author `bluzername`, opened 26-nov-2026 | OPEN, stacked on #1560. Eight drill files (front raise, upright row, straight-arm pulldown, hanging leg raise, seated cable row, wall sit, hip abduction, side lunge), each with its test file, its strings and its tuning commits; 84 catalogue rows gain a drill. Its body says: if #1560 is declined, close #1576 too. |
 | **Issue #920** "Jump rope block in a workout: jumps counted by the Apple Watch, AirPods or camera, hands-free intervals and a live screen with heart rate and records", author `pascalplr`, opened 29-oct-2026 | OPEN |
 
 What #1560 does:
@@ -51,8 +51,23 @@ What #1560 does:
 
 Files it touches (for reference, upstream's): `frontend/ios/App/App/FormCheckPlugin.swift`, `frontend/src/lib/form-check-native.js`, `frontend/src/lib/form-check-standard.js`, `frontend/src/lib/form-drills/**` (one file per drill, a test file per drill, plus `README.md`, `index.js`, `kit.js` and `test-kit.js`), `frontend/src/components/FormCheckSheet.jsx`, `frontend/src/components/Media.jsx`, `frontend/src/views/Workout.jsx`, `frontend/src/index.css`, plus the 25 locales.
 
-### 3.2 The pivot
+### 3.2 What the fork already did about it (28-nov-2026)
 
+Two things, both done, neither waiting on the maintainer:
+
+- **The branch is tracked as a read-only reference.** `refs/fork-refs/pr-1560` and `refs/fork-refs/pr-1576`, fetched from the upstream's pull-request refs. They live outside `refs/remotes/*` on purpose, so a `git fetch upstream --prune` cannot delete them, and the fork never rebases onto them:
+
+  ```bash
+  git fetch upstream 'refs/pull/1560/head:refs/fork-refs/pr-1560' \
+                     'refs/pull/1576/head:refs/fork-refs/pr-1576'
+  ```
+
+  Measured: #1560 carries 42 files under `frontend/src/lib/form-drills/` (15 drills, their tests, the kits and the README); #1576 adds the 8 extra drills and their tests.
+- **A comment on #1560** (https://github.com/DuarteSantos8/openGym/pull/1560#issuecomment-7242341496) with two parts: a native-eye pass on the Spanish copy (9 keys, with the reason for each: `{0} did not count` rendering as "3 no contaron", `when you are` read as "cuando quieras" in all five drills, the agreement of the values with the labels `Shoulders` → "Hombros" and `Hips` → "Cadera", and the standard name for `Inverted row`), and the proposal: a `source` dimension in the contract first, then the MediaPipe source itself.
+
+  The answers to both questions gate everything from V2 on, so the fork's next move is upstream's reply, not more fork code.
+
+### 3.3 The pivot
 **D-1 (27-nov-2026): the fork pivots to the upstream contract.** The fork stops writing its own engine and instead writes a **second pose source** (MediaPipe, in the browser) that feeds the **same** upstream drill contract.
 
 Why:
@@ -62,7 +77,7 @@ Why:
 - **v0.1 duplicated what upstream now has.** The fork's own `rules/<exerciseId>.json`, `engine.js`, `angles.js`, `smoothing.js` and `calibrate.js` would have been a second implementation of the same drills, with its own thresholds, its own tests and its own bug list.
 - **Nothing is thrown away.** The fork has written zero vision code so far: there is no `frontend/src/lib/pose/` and no `frontend/src/views/PoseCoach.jsx` in the repo.
 
-### 3.3 v0.1 → v0.2, section by section
+### 3.4 v0.1 → v0.2, section by section
 
 | v0.1 | v0.2 |
 |---|---|
@@ -290,7 +305,7 @@ Upstream's own list, on its iPhone source: bench dips stopping 10-15 degrees sho
 | Milestone | Content | Trigger / "done" criterion |
 |---|---|---|
 | **V0** | This document and the plan update | Done when `PLAN-MEJORAS.md` §F5-bis.2 and the status table name the pivot |
-| **V1** | Track the upstream PR: the fork reads `form-check-pr` (and #1576) as read-only references and re-syncs when they land | The branch is in the fork's remote-tracking refs, never rebased onto, and the fork's quality gate runs the drills' own tests (`npx vitest run src/lib/form-drills`: 21 files, 1,065 tests) once the branch is in |
+| **V1** | Track the upstream PR: the fork reads the branch as a read-only reference and re-syncs when it lands | **Done on 28-nov-2026:** `refs/fork-refs/pr-1560` and `refs/fork-refs/pr-1576` are fetched from the upstream's pull-request refs, outside `refs/remotes/*` so a prune cannot delete them, and the fork never rebases onto them. The remaining part is upstream's answer to the comment (§3.2) and, once the branch is upstream, the fork's quality gate running the drills' own tests (`npx vitest run src/lib/form-drills`: 21 files, 1,065 tests) |
 | **V2** | The MediaPipe source in the fork: a new `frontend/src/lib/pose/` (new files only) producing frames in the upstream contract shape, unit-tested against recorded MediaPipe fixtures | The source emits frames in the contract's shape and the unit tests pass against the recorded fixtures. **The thresholds do not transfer yet, so the drills do not count correctly yet**; that is V4 |
 | **V3** | The web/Android camera screen: the fork's own glue and screen, because upstream's `form-check-native.js` is iOS-only, so the entry appears where the web source can answer | A real set is counted from the phone camera on web and on Android. The entry itself lives in upstream's `views/Workout.jsx`, a contact point for the upstream PR (D-7). Every string of the screen is in the 25 supported locales, the drill vocabulary is consumed from upstream's translated strings (§5.5), and `check-locales.mjs` plus `check-source-strings.mjs --strict` are green |
 | **V4** | The upstream PR: the MediaPipe source plus the `source` dimension in the contract, with the fixtures | The pull request is open upstream with the fixtures attached, and the maintainer's answer is on the record |

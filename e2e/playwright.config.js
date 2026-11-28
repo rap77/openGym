@@ -17,10 +17,10 @@ export default defineConfig({
     // sean las claves originales del código (los packs usan el inglés como clave).
     locale: 'en-US',
     trace: 'retain-on-failure',
-    screenshot: 'only-on-failure',
+    screenshot: 'only-on-failure'
   },
   projects: [
     // Solo Chromium: el autenticador WebAuthn virtual se maneja por CDP, que es de Chromium.
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-  ],
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } }
+  ]
 })
